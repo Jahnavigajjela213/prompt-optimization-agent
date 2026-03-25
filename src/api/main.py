@@ -11,7 +11,7 @@ from typing import List, Optional, Dict, Any
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import JSONResponse, FileResponse, HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -79,6 +79,38 @@ async def get_reviews():
         return {"total_reviews": count}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/", response_class=HTMLResponse)
+async def root():
+    """Beautiful API Landing Page / Dashboard."""
+    frontend_url = os.getenv("FRONTEND_URL", "http://localhost:8501")
+    return f"""
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Agentic AI | Service Center</title>
+        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+        <style>
+            body {{ font-family: 'Outfit', sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }}
+            .card {{ background: #1e293b; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 2.5rem; max-width: 500px; width: 90%; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }}
+            h1 {{ background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem; }}
+            .status {{ display: inline-block; padding: 0.4rem 1rem; background: rgba(74,222,128,0.1); color: #4ade80; border: 1px solid #4ade8044; border-radius: 20px; font-size: 0.9rem; margin: 1rem 0; }}
+            .btn {{ display: block; background: #38bdf8; color: #0f172a; padding: 1rem; border-radius: 12px; text-decoration: none; font-weight: 700; margin-top: 1.5rem; transition: 0.2s; }}
+            .btn:hover {{ background: #7dd3fc; transform: translateY(-2px); }}
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <h1>Agentic AI Service</h1>
+            <p>Product Recommendation & Review Analysis Backend</p>
+            <div class="status">● System Online & Healthy</div>
+            <a href="{frontend_url}" class="btn">🚀 Open Analysis Dashboard</a>
+            <p style="font-size: 0.8rem; color: #64748b; margin-top: 1.5rem;">API Endpoints: /chat, /optimize-prompt, /health</p>
+        </div>
+    </body>
+    </html>
+    """
 
 
 @app.post("/upload-reviews")
@@ -256,5 +288,16 @@ async def export_report(data: Dict[str, Any]):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+import os
+import uvicorn
+
+import os
+import uvicorn
+
 if __name__ == "__main__":
-    uvicorn.run("src.api.main:app", host="0.0.0.0", port=8085, reload=True)
+    uvicorn.run(
+        "app:app",                  # Root app.py
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 8000)),  # Render uses $PORT
+        reload=True
+    )
