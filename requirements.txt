@@ -1,0 +1,23 @@
+# Core
+fastapi
+uvicorn[standard]
+pydantic
+python-dotenv
+python-multipart
+
+# Streamlit UI
+streamlit
+pandas
+plotly
+
+# LangChain / LangGraph
+langchain
+langchain-core
+langchain-groq
+langgraph
+
+# Vector DB (ChromaDB — built-in embeddings, no FAISS needed)
+chromadb
+
+# HTTP client
+requests

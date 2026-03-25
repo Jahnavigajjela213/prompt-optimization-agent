@@ -1,0 +1,31 @@
+services:
+  # FastAPI Backend
+  - type: web
+    name: prompt-optimization-backend
+    runtime: docker
+    dockerContext: .
+    dockerfilePath: Dockerfile.backend
+    plan: free # Can be changed to pro
+    region: ohio
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false # Requires manual entry in Render UI
+      - key: PORT
+        value: 8085
+
+  # Streamlit Frontend
+  - type: web
+    name: prompt-recommendation-ui
+    runtime: docker
+    dockerContext: .
+    dockerfilePath: Dockerfile.frontend
+    plan: free
+    region: ohio
+    envVars:
+      - key: API_URL
+        fromService:
+          type: web
+          name: prompt-optimization-backend
+          property: host
+      - key: GROQ_API_KEY
+        sync: false

@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Database/Storage
+chroma_db/
+prompt_memory/
+
+# IDEs
+.vscode/
+.idea/
+.terraform/
+
+# OS
+.DS_Store
+Thumbs.db
