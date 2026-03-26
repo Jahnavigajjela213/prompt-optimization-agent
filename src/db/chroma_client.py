@@ -15,7 +15,7 @@ class PromptMemory:
 
     def add_experiment(self, task: str, prompt: str, score: float, response: str, 
                        metrics: Dict[str, float] = None, version: int = 1, 
-                       parent_id: Optional[str] = None, model_name: str = "gpt-4o-mini",
+                       parent_id: Optional[str] = None, model_name: str = "llama-3.1-8b-instant",
                        is_best: bool = False):
         """Store a prompt experiment result with rich metadata."""
         # Use a hash of prompt and task to generate a unique ID

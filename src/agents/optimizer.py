@@ -4,6 +4,7 @@ Selects the best prompt based on evaluation scores and iteratively
 refines it via prompt feedback — Technique #7: Iterative Prompt Refinement.
 """
 from typing import List, Optional
+import os
 from langchain_groq import ChatGroq
 from src.config import GROQ_API_KEY, PRIMARY_MODEL, FALLBACK_MODEL
 from src.graph.state import PromptExperiment
@@ -45,13 +46,7 @@ class OptimizerAgent:
         self.llm = self._init_llm()
 
     def _init_llm(self):
-        if not GROQ_API_KEY:
-            return None
-        for model in [PRIMARY_MODEL, FALLBACK_MODEL]:
-            try:
-                return ChatGroq(model_name=model, groq_api_key=GROQ_API_KEY, temperature=0.5)
-            except Exception:
-                continue
+        # Initialized on-demand
         return None
 
     def select_best(self, experiments: List[PromptExperiment]) -> Optional[PromptExperiment]:
@@ -62,6 +57,19 @@ class OptimizerAgent:
 
     def optimize(self, task: str, best_experiment: PromptExperiment) -> str:
         """Generate a refined prompt based on evaluation feedback."""
+        key = os.getenv("GROQ_API_KEY")
+        if not key:
+            return best_experiment.prompt
+
+        # Re-initialize LLM if key is available but self.llm is not
+        if not self.llm:
+            for model in [PRIMARY_MODEL, FALLBACK_MODEL]:
+                try:
+                    self.llm = ChatGroq(model_name=model, groq_api_key=key, temperature=0.5)
+                    break
+                except Exception:
+                    continue
+
         if not self.llm:
             return best_experiment.prompt
 

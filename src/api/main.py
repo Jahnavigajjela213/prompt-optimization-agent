@@ -22,7 +22,7 @@ from src.db.review_store import review_store
 from src.db.chroma_client import prompt_memory
 from src.agents.retrieval import RetrievalAgent
 from src.agents.executor import ExecutorAgent, AVAILABLE_MODELS
-from src.config import PRIMARY_MODEL
+from src.config import PRIMARY_MODEL, GROQ_API_KEY
 
 app = FastAPI(
     title="Agentic AI Product Recommendation API",
@@ -291,4 +291,6 @@ async def export_report(data: Dict[str, Any]):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8085)
+    # Use PORT env var if available (assigned by Render or other platforms)
+    port = int(os.getenv("PORT", 8085))
+    uvicorn.run(app, host="0.0.0.0", port=port)

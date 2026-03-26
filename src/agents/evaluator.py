@@ -5,6 +5,7 @@ Also computes a confidence score.
 """
 import json
 import re
+import os
 from langchain_groq import ChatGroq
 from src.config import GROQ_API_KEY, PRIMARY_MODEL, FALLBACK_MODEL
 from src.graph.state import EvaluationResult
@@ -52,20 +53,27 @@ class EvaluatorAgent:
         self.llm = self._init_llm()
 
     def _init_llm(self):
-        if not GROQ_API_KEY:
-            return None
-        for model in [PRIMARY_MODEL, FALLBACK_MODEL]:
-            try:
-                return ChatGroq(model_name=model, groq_api_key=GROQ_API_KEY, temperature=0.0)
-            except Exception:
-                continue
+        # We'll initialize LLM on-demand to ensure we use the latest environment variables
         return None
 
     def evaluate(
         self, task: str, prompt: str, response: str, input_data: str = ""
     ) -> EvaluationResult:
+        key = os.getenv("GROQ_API_KEY")
+        if not key:
+            return self._default_result("No API key configured in environment.")
+
+        # Re-initialize LLM if key is available but self.llm is not
         if not self.llm:
-            return self._default_result("No API key configured.")
+            for model in [PRIMARY_MODEL, FALLBACK_MODEL]:
+                try:
+                    self.llm = ChatGroq(model_name=model, groq_api_key=key, temperature=0.0)
+                    break
+                except Exception:
+                    continue
+
+        if not self.llm:
+            return self._default_result("Failed to initialize LLM with provided API key.")
 
         user_msg = EVAL_USER_TEMPLATE.format(
             task=task,

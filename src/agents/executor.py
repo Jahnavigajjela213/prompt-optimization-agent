@@ -1,16 +1,17 @@
 """
 Execution Agent
-Calls Groq LLM with primary model (llama-3.1-70b-versatile),
-falls back to llama-3.1-8b-instant on errors, handles deprecation gracefully.
+Calls Groq LLM with primary model (llama-3.1-8b-instant),
+falls back to llama-3.3-70b-versatile on errors, handles deprecation gracefully.
 """
 import time
 from typing import Dict, Any, Tuple
+import os
 from langchain_groq import ChatGroq
 from src.config import GROQ_API_KEY, PRIMARY_MODEL, FALLBACK_MODEL
 
 # Models offered in the UI
 AVAILABLE_MODELS = [
-    "llama-3.1-70b-versatile",
+    "llama-3.3-70b-versatile",
     "llama-3.1-8b-instant",
     "llama3-70b-8192",
     "llama3-8b-8192",
@@ -23,12 +24,13 @@ class ExecutorAgent:
     """Executes prompts against Groq LLM models with automatic fallback."""
 
     def __init__(self):
-        self.groq_key = GROQ_API_KEY
+        pass
 
     def _get_llm(self, model_name: str, temperature: float = 0.2) -> ChatGroq:
+        key = os.getenv("GROQ_API_KEY")
         return ChatGroq(
             model_name=model_name,
-            groq_api_key=self.groq_key,
+            groq_api_key=key,
             temperature=temperature,
         )
 
@@ -42,7 +44,7 @@ class ExecutorAgent:
         Execute a prompt and return (response, execution_time, token_usage).
         Falls back to FALLBACK_MODEL if primary fails.
         """
-        if not self.groq_key:
+        if not os.getenv("GROQ_API_KEY"):
             return "(Execution skipped — GROQ_API_KEY not set)", 0.0, {}
 
         model = model_name or PRIMARY_MODEL

@@ -24,7 +24,7 @@ class PromptExperiment(BaseModel):
     version: int = 1
     technique: str = ""          # e.g. "Role + Few-shot + CoT"
     parent_id: Optional[str] = None
-    model_name: str = "llama-3.1-70b-versatile"
+    model_name: str = "llama-3.1-8b-instant"
     execution_time: float = 0.0
     token_usage: Dict[str, int] = Field(default_factory=dict)
     is_preferred: bool = False

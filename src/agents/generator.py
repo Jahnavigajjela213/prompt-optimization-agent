@@ -9,6 +9,7 @@ Implements all 7 mandatory prompt engineering techniques:
   6. Prompt Comparison (3 variations)
   7. Iterative Prompt Refinement (handled by OptimizerAgent)
 """
+import os
 from typing import List
 from langchain_groq import ChatGroq
 from src.config import GROQ_API_KEY, PRIMARY_MODEL, FALLBACK_MODEL
@@ -161,13 +162,14 @@ class PromptGenerator:
         self.llm = self._init_llm()
 
     def _init_llm(self):
-        if not GROQ_API_KEY:
+        key = os.getenv("GROQ_API_KEY")
+        if not key:
             return None
         try:
-            return ChatGroq(model_name=PRIMARY_MODEL, groq_api_key=GROQ_API_KEY, temperature=0.7)
+            return ChatGroq(model_name=PRIMARY_MODEL, groq_api_key=key, temperature=0.7)
         except Exception:
             try:
-                return ChatGroq(model_name=FALLBACK_MODEL, groq_api_key=GROQ_API_KEY, temperature=0.7)
+                return ChatGroq(model_name=FALLBACK_MODEL, groq_api_key=key, temperature=0.7)
             except Exception:
                 return None
 
