@@ -83,7 +83,9 @@ async def get_reviews():
 @app.get("/", response_class=HTMLResponse)
 async def root():
     """Beautiful API Landing Page / Dashboard."""
-    frontend_url = os.getenv("FRONTEND_URL", "http://localhost:8501")
+    # For cloud deployment, use the Render frontend; for local development, use localhost.
+    default_frontend = "https://prompt-recommendation-ui.onrender.com" if os.getenv("RENDER") else "http://localhost:8501"
+    frontend_url = os.getenv("FRONTEND_URL", default_frontend)
     return f"""
     <!DOCTYPE html>
     <html lang="en">
@@ -286,3 +288,7 @@ async def export_report(data: Dict[str, Any]):
         return FileResponse(tmp.name, filename="product_analysis_report.json")
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8085)

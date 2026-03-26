@@ -14,7 +14,9 @@ import plotly.graph_objects as go
 from datetime import datetime
 import os
 
-API_URL = os.getenv("API_URL", "http://localhost:8085")
+# For cloud deployment, use the Render backend; for local development, use localhost.
+RENDER_API_URL = "https://prompt-optimization-agent-1.onrender.com"
+API_URL = os.getenv("API_URL", RENDER_API_URL if os.getenv("RENDER") else "http://localhost:8085")
 
 # ── Page Config ────────────────────────────────────────────────────────────────
 st.set_page_config(
