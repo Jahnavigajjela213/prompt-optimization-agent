@@ -12,6 +12,8 @@ services:
         sync: false # Requires manual entry in Render UI
       - key: PORT
         value: 8085
+      - key: RENDER
+        value: "true"
 
   # Streamlit Frontend
   - type: web
@@ -23,9 +25,8 @@ services:
     region: ohio
     envVars:
       - key: API_URL
-        fromService:
-          type: web
-          name: prompt-optimization-backend
-          property: host
+        value: http://prompt-optimization-backend:8085
       - key: GROQ_API_KEY
         sync: false
+      - key: RENDER
+        value: "true"

@@ -15,7 +15,9 @@ from datetime import datetime
 import os
 
 # For cloud deployment, use the Render backend; for local development, use localhost.
-RENDER_API_URL = "https://prompt-optimization-agent-1.onrender.com"
+# For cloud deployment, use the internal Render URL if available; otherwise use the public one.
+# Note: Streamlit runs on the server, so we can use internal networking (http://service-name:port)
+RENDER_API_URL = "http://prompt-optimization-backend:8085"
 API_URL = os.getenv("API_URL", RENDER_API_URL if os.getenv("RENDER") else "http://localhost:8085")
 
 # ── Page Config ────────────────────────────────────────────────────────────────
