@@ -286,18 +286,3 @@ async def export_report(data: Dict[str, Any]):
         return FileResponse(tmp.name, filename="product_analysis_report.json")
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-
-
-import os
-import uvicorn
-
-import os
-import uvicorn
-
-if __name__ == "__main__":
-    uvicorn.run(
-        "app:app",                  # Root app.py
-        host="0.0.0.0",
-        port=int(os.environ.get("PORT", 8000)),  # Render uses $PORT
-        reload=True
-    )
